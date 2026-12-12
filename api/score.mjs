@@ -55,7 +55,7 @@ function compare(counts, pct, self) {
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return json(res, 405, { error: 'POST only' });
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return json(res, 503, { error: 'not configured' });
+  if (!process.env.BLOB_READ_WRITE_TOKEN && !process.env.BLOB_STORE_ID) return json(res, 503, { error: 'not configured' });
   const ip = String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || 'unknown';
   if (limited(ip)) return json(res, 429, { error: 'too many requests' });
 
