@@ -27,14 +27,15 @@ This installs the dependencies (the first run takes a few seconds) and opens the
 - **Generate predicted exam** (QM1): a new 28-question, 2-hour exam in the format of the past ones, with a note that it is a prediction, not the real exam. See [Predicted exam](#predicted-exam).
 - **Start screen:** every exam with its year, regular/resit, number of questions, duration, answer-key source and your best score so far, plus your attempt history.
 - **Start page:** like TestVision's: exam details and instructions, and you tick a box before you can start.
-- **Exam screen:**
-  - A countdown timer.
-  - Question tiles that show answered, not answered and flagged.
-  - Previous/Next buttons, Flag, a scientific Calculator, and Formula sheets (the QM1 formula sheet, Z and T tables).
+- **Practise one topic:** pick a topic on the start screen, or press **Practise** next to a topic on a results page, for up to 10 new questions on it.
+- **Exam screen** (the same frame as PreGame AFR):
+  - A bar at the bottom with one block per question (answered, not answered, flagged), a countdown you can hide until the last five minutes, Overview, End test, Previous and Next.
+  - Tools: a scientific calculator, notes, a highlighter, formula sheets (the QM1 formula sheet, Z and T tables) and a flag. Text size and high contrast are in the header.
   - Answers, flags, the current question and the remaining time are saved on every change, so a refresh loses nothing. The timer pauses while the page is closed.
-- **Hand-in:** **Ready** shows the unanswered and flagged questions, then asks for confirmation. When the timer reaches zero, the exam is handed in automatically.
+- **Hand-in:** **End test** shows the unanswered and flagged questions, then asks for confirmation. When the timer reaches zero, the exam is handed in automatically.
 - **Results:**
   - Points, percentage, grade (10 × points ÷ max, one decimal, pass ≥ 5.5, unless the exam has its own pass rule) and time used.
+  - The minimum per subject from the QM1 course manual (6 points in mathematics and 6 in statistics), and an optional field for your midterm bonus points. The overall pass mark (5.5 as a straight percentage) is an estimate.
   - Score per part and per topic.
   - A question-by-question review: your answer, the correct answer, the explanation, and an **AI-solved, verify** badge where no official key existed.
   - Open questions show the model answer and let you award yourself points; the total updates live.
@@ -46,7 +47,7 @@ How each answer key was obtained (official or AI-solved) and every known issue i
 
 **Generate predicted exam** (in the QM1 card on the start screen) builds a new exam:
 
-- **Format:** 28 questions in 2 hours (120:00). Section 1 is Mathematics, then Section 2 is Statistics. The split follows the past exams: all six give the two sections the same number of questions (20 + 20 or 14 + 14), a 50 : 50 ratio, so the prediction has **14 Mathematics + 14 Statistics** questions. Every question is worth 1 point, as in the past exams. The grade is 10 × points ÷ 28 and you pass with 5.5.
+- **Format:** 28 questions in 2 hours (120:00). Section 1 is Mathematics, then Section 2 is Statistics. The split follows the past exams: all six give the two sections the same number of questions (20 + 20 or 14 + 14), a 50 : 50 ratio, so the prediction has **14 Mathematics + 14 Statistics** questions. Every question is worth 1 point, as in the past exams. The grade is 10 × points ÷ 28; you pass with 5.5 and at least 6 points in each section.
 - **Blueprint:** `npm run blueprint` turns the past exams into `data/blueprints/<course>.json`. For every question it records the topic, position, type, points and an estimated difficulty (from the stem length, the answer format and whether there is a figure or table). The app reads this stored file and never recomputes it. A test fails if the file no longer matches `data/exams`.
 - **Topics:** a topic's weight is its share of its section, averaged over the past exams, with recent exams counting more: the newest counts 1, the one before ½, then ¼, and so on. Every topic that was in **every** past exam always gets at least one question. These are all 9 maths topics and 8 of the 10 statistics topics. The remaining questions are drawn according to the weights. The **How the prediction works** table on the start screen shows each topic's weight and expected number of questions.
 - **Question types** follow the same recency weighting, so the 2025 exam's numeric, matching and multi-select questions appear next to multiple choice. Multiple-choice questions have 5 options, the most common number in the recent exams. Questions are ordered as the topics usually appear.

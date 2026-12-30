@@ -1,4 +1,4 @@
-import type { AnswerValue, Answers, Exam, NumericField, Question, ScoreSnapshot } from '../types';
+import type { AnswerValue, Answers, Exam, NumericField, PassRule, Question, ScoreSnapshot } from '../types';
 
 export type Status = 'correct' | 'partial' | 'wrong' | 'blank' | 'ungraded';
 
@@ -118,6 +118,7 @@ export function scoreQuestion(exam: Exam, q: Question, a: AnswerValue | undefine
 export type PassFailure =
   | { kind: 'minPoints'; min: number }
   | { kind: 'minPercentage'; min: number }
+  | { kind: 'minGrade'; min: number }
   | { kind: 'minSection'; min: number; section: string };
 
 export type PassCheck = { kind: 'grade'; passGrade: number } | { kind: 'rule'; failures: PassFailure[] };
@@ -145,6 +146,37 @@ export function gradeFromPoints(points: number, maxPoints: number): number {
   return Math.round((10 * points) / maxPoints * 10) / 10;
 }
 
+/** What a full attempt misses under the exam's pass rule. Bonus points count towards the total, never towards a section minimum. */
+function ruleFailures(rule: PassRule, points: number, maxPoints: number, sections: Map<string, number>): PassFailure[] {
+  const fails: PassFailure[] = [];
+  const pct = maxPoints > 0 ? (100 * points) / maxPoints : 0;
+  if (rule.minPoints !== undefined && points < rule.minPoints - 1e-9) fails.push({ kind: 'minPoints', min: rule.minPoints });
+  if (rule.minPercentage !== undefined && round(pct, 1) < rule.minPercentage) fails.push({ kind: 'minPercentage', min: rule.minPercentage });
+  if (rule.minGrade !== undefined && pct / 10 < rule.minGrade - 1e-9) fails.push({ kind: 'minGrade', min: rule.minGrade });
+  for (const [sec, min] of Object.entries(rule.minSectionPoints ?? {})) {
+    const earned = sections.get(sec);
+    // compare the rounded section score (as displayed), so thirds like 0.3333 × 3 meet a minimum of 1
+    if (earned === undefined || round(earned) < min - 1e-9) fails.push({ kind: 'minSection', min, section: sec });
+  }
+  return fails;
+}
+
+/** The displayed grade. Under a minimum grade, 5.46 shows as 5.4 (not 5.5), so the grade never contradicts a fail. */
+function shownGrade(rule: PassRule | undefined, points: number, maxPoints: number): number {
+  const grade = gradeFromPoints(points, maxPoints);
+  const min = rule?.minGrade;
+  return min !== undefined && maxPoints > 0 && grade >= min && (10 * points) / maxPoints < min - 1e-9 ? Math.round((min - 0.1) * 10) / 10 : grade;
+}
+
+/** The result with course bonus points added to the exam points (the total is capped at the maximum). */
+export function withBonus(exam: Exam, r: ExamResult, bonus: number): { points: number; grade: number; passed: boolean } {
+  const points = Math.min(r.maxPoints, round(r.points + bonus));
+  const rule = exam.grading?.passRule;
+  const grade = shownGrade(rule, points, r.maxPoints);
+  const passed = rule ? ruleFailures(rule, points, r.maxPoints, new Map(r.bySection.map((s) => [s.section, s.earned]))).length === 0 : grade >= (exam.grading?.passGrade ?? 5.5);
+  return { points, grade, passed };
+}
+
 /** mode: the attempt's mode; the exam's own pass rule only applies to full attempts (not to retries). */
 export function scoreExam(
   exam: Exam,
@@ -159,7 +191,6 @@ export function scoreExam(
   const maxPoints = round(qs.reduce((s, q) => s + q.points, 0), 4);
   const points = round(Math.max(0, perQuestion.reduce((s, r) => s + r.earned, 0)), 2);
   const percentage = maxPoints > 0 ? round((100 * points) / maxPoints, 1) : 0;
-  const grade = gradeFromPoints(points, maxPoints);
 
   const sectionMap = new Map<string, { earned: number; max: number }>();
   const topicMap = new Map<string, { earned: number; max: number; count: number }>();
@@ -183,17 +214,9 @@ export function scoreExam(
   const passGrade = g.passGrade ?? 5.5;
   let passCheck: PassCheck;
   const isFull = mode ? mode === 'full' : questionIds.length === exam.questions.length;
+  const grade = shownGrade(isFull ? g.passRule : undefined, points, maxPoints);
   if (g.passRule && isFull) {
-    const rule = g.passRule;
-    const fails: PassFailure[] = [];
-    if (rule.minPoints !== undefined && points < rule.minPoints) fails.push({ kind: 'minPoints', min: rule.minPoints });
-    if (rule.minPercentage !== undefined && percentage < rule.minPercentage) fails.push({ kind: 'minPercentage', min: rule.minPercentage });
-    for (const [sec, min] of Object.entries(rule.minSectionPoints ?? {})) {
-      const s = sectionMap.get(sec);
-      // compare the rounded section score (as displayed), so thirds like 0.3333 × 3 meet a minimum of 1
-      if (!s || round(s.earned) < min - 1e-9) fails.push({ kind: 'minSection', min, section: sec });
-    }
-    passCheck = { kind: 'rule', failures: fails };
+    passCheck = { kind: 'rule', failures: ruleFailures(g.passRule, points, maxPoints, new Map([...sectionMap].map(([k, v]) => [k, v.earned]))) };
   } else {
     passCheck = { kind: 'grade', passGrade };
   }

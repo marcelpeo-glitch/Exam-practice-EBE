@@ -7,6 +7,7 @@ import { blueprintFor } from '../predict/courses';
 import type { Attempt, Exam, Session } from '../types';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { Modal } from './Modal';
+import { PracticePanel } from './PracticePanel';
 import { PredictedPanel } from './PredictedPanel';
 
 interface Props {
@@ -16,6 +17,8 @@ interface Props {
   onDiscard: () => void;
   onClearAll: () => void;
   onGenerate: (courseCode: string) => void;
+  onPractice: (courseCode: string, topic: string) => void;
+  practiceError: boolean;
   generating: boolean;
   generateError: boolean;
 }
@@ -26,7 +29,7 @@ function best(attempts: Attempt[], exam: Exam): Attempt | undefined {
     .sort((a, b) => b.score.grade - a.score.grade || b.score.points - a.score.points)[0];
 }
 
-export function StartScreen({ attempts, session, onResume, onDiscard, onClearAll, onGenerate, generating, generateError }: Props) {
+export function StartScreen({ attempts, session, onResume, onDiscard, onClearAll, onGenerate, onPractice, practiceError, generating, generateError }: Props) {
   const { t, tn, rich, fmt } = useI18n();
   const { exams, problems } = loadExams();
   // In-page confirmations (browser confirm() dialogs are blocked in some embedded viewers).
@@ -36,6 +39,7 @@ export function StartScreen({ attempts, session, onResume, onDiscard, onClearAll
   // Labels in the active language for predicted exams (attempts store an English label).
   const labelOf = (examId: string, stored: string) => {
     const e = isPredictedId(examId) ? getExam(examId) : undefined;
+    if (e?.practice) return `${courseShortName(e.courseName)} · ${t('practice.label', { topic: e.practice.topic })}`;
     return e?.prediction ? `${courseShortName(e.courseName)} · ${t('predict.label')}` : stored;
   };
   const courses = [...new Set(exams.map((e) => `${e.courseCode}|${e.courseName}`))];
@@ -100,13 +104,14 @@ export function StartScreen({ attempts, session, onResume, onDiscard, onClearAll
               {bp && (
                 <PredictedPanel
                   blueprint={bp}
-                  predicted={predicted.filter((e) => e.courseCode === code)}
+                  predicted={predicted.filter((e) => e.prediction && e.courseCode === code)}
                   attempts={attempts}
                   generating={generating}
                   error={generateError}
                   onGenerate={() => onGenerate(code)}
                 />
               )}
+              {bp && <PracticePanel blueprint={bp} generating={generating} error={practiceError} onStart={(topic) => onPractice(code, topic)} />}
               <div className="table-wrap">
                 <table className="list" data-testid="exam-table">
                   <thead>

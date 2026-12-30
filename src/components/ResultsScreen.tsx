@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { useI18n, type I18n } from '../i18n';
 import type { TextKey } from '../i18n/ui-en';
 import { courseShortName, examLabel, resolveImage } from '../lib/exams';
-import { choiceText, defaultTolerance, numericFields, questionsById, scoreExam, type PassCheck, type QuestionScore } from '../lib/scoring';
+import { choiceText, defaultTolerance, numericFields, questionsById, scoreExam, withBonus, type ExamResult, type PassCheck, type QuestionScore } from '../lib/scoring';
+import { loadBonus, saveBonus } from '../lib/storage';
 import type { Attempt, Exam, Question } from '../types';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { DataTable, Figures } from './QuestionContent';
@@ -15,6 +16,8 @@ interface Props {
   /** Generate a new predicted exam (shown for predicted exams). */
   onGenerate?: () => void;
   generating?: boolean;
+  /** Start a practice set on one topic (courses with question templates only). */
+  onPractice?: (topic: string) => void;
 }
 
 type Filter = 'all' | 'notright' | 'open';
@@ -35,12 +38,14 @@ function passText({ t, fmt }: I18n, check: PassCheck): string {
       ? t('results.fail.minPoints', { n: f.min })
       : f.kind === 'minPercentage'
         ? t('results.fail.minPercentage', { n: fmt.percent(f.min) })
-        : t('results.fail.minSection', { n: f.min, section: f.section }),
+        : f.kind === 'minGrade'
+          ? t('results.fail.minGrade', { grade: fmt.grade(f.min) })
+          : t('results.fail.minSection', { n: f.min, section: f.section }),
   );
   return t('results.failsRule', { reasons: reasons.join('; ') });
 }
 
-export function ResultsScreen({ exam, attempt, onSelfScore, onGenerate, generating }: Props) {
+export function ResultsScreen({ exam, attempt, onSelfScore, onGenerate, generating, onPractice }: Props) {
   const i18n = useI18n();
   const { t, tn, fmt } = i18n;
   const [filter, setFilter] = useState<Filter>('all');
@@ -55,7 +60,11 @@ export function ResultsScreen({ exam, attempt, onSelfScore, onGenerate, generati
   const topics = [...result.byTopic].sort((a, b) => a.earned / a.max - b.earned / b.max || a.topic.localeCompare(b.topic));
   const isFull = attempt.mode === 'full';
   const rule = exam.grading?.passRule;
-  const label = exam.prediction ? `${courseShortName(exam.courseName)} · ${t('predict.label')}` : examLabel(exam);
+  const label = exam.prediction
+    ? `${courseShortName(exam.courseName)} · ${t('predict.label')}`
+    : exam.practice
+      ? `${courseShortName(exam.courseName)} · ${t('practice.label', { topic: exam.practice.topic })}`
+      : examLabel(exam);
 
   return (
     <>
@@ -140,6 +149,7 @@ export function ResultsScreen({ exam, attempt, onSelfScore, onGenerate, generati
             {rule && !isFull && ` ${t('results.ruleFullOnly')}`}
             {result.ungradedOpen > 0 && <strong> {tn('results.toMark', result.ungradedOpen)}</strong>}
           </p>
+          {isFull && rule && <BonusRow exam={exam} result={result} />}
           <div className="row" style={{ marginTop: 14 }}>
             <a className="btn primary" href={`#/start/${exam.id}`} data-testid="retake">
               {t('results.retake')}
@@ -205,6 +215,7 @@ export function ResultsScreen({ exam, attempt, onSelfScore, onGenerate, generati
                   <th className="num">{t('results.col.points')}</th>
                   <th className="num">{t('results.col.pct')}</th>
                   <th className="bar-cell" aria-hidden="true" />
+                  {onPractice && <th />}
                 </tr>
               </thead>
               <tbody>
@@ -223,6 +234,13 @@ export function ResultsScreen({ exam, attempt, onSelfScore, onGenerate, generati
                           <div className="bar-fill" style={{ width: `${pct}%` }} />
                         </div>
                       </td>
+                      {onPractice && (
+                        <td className="num">
+                          <button className="btn small" onClick={() => onPractice(tp.topic)} disabled={generating} aria-label={t('practice.label', { topic: tp.topic })} data-testid="practise-topic">
+                            {t('practice.start')}
+                          </button>
+                        </td>
+                      )}
                     </tr>
                   );
                 })}
@@ -252,6 +270,44 @@ export function ResultsScreen({ exam, attempt, onSelfScore, onGenerate, generati
         </section>
       </div>
     </>
+  );
+}
+
+/** Optional midterm bonus: shows what the attempt would be worth with the bonus points added. */
+function BonusRow({ exam, result }: { exam: Exam; result: ExamResult }) {
+  const { t, fmt } = useI18n();
+  const [raw, setRaw] = useState(() => (loadBonus() ? String(loadBonus()) : ''));
+  const parsed = Number(raw.trim().replace(',', '.'));
+  const bonus = Number.isFinite(parsed) ? Math.min(2, Math.max(0, parsed)) : 0;
+  const r = withBonus(exam, result, bonus);
+  return (
+    <div className="bonus-row" data-testid="bonus-row">
+      <label htmlFor="bonus-input">
+        <strong>{t('bonus.label')}</strong>
+      </label>
+      <input
+        id="bonus-input"
+        className="num-input"
+        type="text"
+        inputMode="decimal"
+        autoComplete="off"
+        placeholder="0"
+        value={raw}
+        data-testid="bonus-input"
+        onChange={(e) => {
+          setRaw(e.target.value);
+          const v = Number(e.target.value.trim().replace(',', '.'));
+          saveBonus(Number.isFinite(v) ? Math.min(2, Math.max(0, v)) : 0);
+        }}
+      />
+      {bonus > 0 && (
+        <span data-testid="bonus-result">
+          {t('bonus.with')}: <strong>{fmt.points(r.points)}</strong> / {fmt.points(result.maxPoints)} · <strong>{fmt.grade(r.grade)}</strong>{' '}
+          <span className={r.passed ? 'pill pass' : 'pill fail'}>{r.passed ? t('common.pass') : t('common.fail')}</span>
+        </span>
+      )}
+      <span className="small muted bonus-hint">{t('bonus.hint')}</span>
+    </div>
   );
 }
 

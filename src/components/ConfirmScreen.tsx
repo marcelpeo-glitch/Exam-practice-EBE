@@ -26,7 +26,11 @@ export function ConfirmScreen({ exam, questionIds, durationMinutes, mode, otherS
   const [ok, setOk] = useState(false);
   const kind = keyKind(exam);
   const p = exam.prediction;
-  const label = p ? `${courseShortName(exam.courseName)} · ${t('predict.label')}` : examLabel(exam);
+  const label = p
+    ? `${courseShortName(exam.courseName)} · ${t('predict.label')}`
+    : exam.practice
+      ? `${courseShortName(exam.courseName)} · ${t('practice.label', { topic: exam.practice.topic })}`
+      : examLabel(exam);
   const otherName = otherLabel ?? otherSession?.examId ?? '';
   return (
     <>
@@ -80,7 +84,7 @@ export function ConfirmScreen({ exam, questionIds, durationMinutes, mode, otherS
                 <dt>{t('predict.generatedLabel')}</dt>
                 <dd>{fmt.date(p.generatedAt)}</dd>
               </>
-            ) : (
+            ) : exam.practice ? null : (
               <>
                 <dt>{t('confirm.year')}</dt>
                 <dd>{exam.academicYear}</dd>
@@ -141,7 +145,7 @@ export function ConfirmScreen({ exam, questionIds, durationMinutes, mode, otherS
             <li>{rich('confirm.i2', { prev: t('exam.previous'), next: t('exam.next'), flag: t('exam.flag') })}</li>
             <li>{t('confirm.i3')}</li>
             <li>{t('confirm.i4')}</li>
-            <li>{rich('confirm.i5', { ready: t('exam.ready') })}</li>
+            <li>{rich('confirm.i5', { ready: t('exam.endTest') })}</li>
           </ul>
           {otherSession && !resumable && (
             <div className="banner warn">

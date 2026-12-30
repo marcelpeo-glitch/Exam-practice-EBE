@@ -50,7 +50,7 @@ await page.goForward();
 await page.getByTestId('timer').waitFor();
 check((await page.getByTestId('tile-1').getAttribute('data-state')) === 'answered, flagged', 'Back + Forward keeps the answer and flag on Q1');
 check((await page.getByTestId('tile-2').getAttribute('data-state')) === 'answered', 'Back + Forward keeps the answer on Q2');
-check((await page.getByTestId('question-heading').innerText()) === 'Question 2', 'Back + Forward keeps the current question');
+check((await page.getByTestId('question-heading').innerText()).startsWith("Question 2 /"), 'Back + Forward keeps the current question');
 const after = await seconds();
 check(after <= before && after >= before - 3, `Back + Forward keeps the remaining time (${before} -> ${after})`);
 

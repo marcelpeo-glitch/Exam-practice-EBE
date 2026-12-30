@@ -300,3 +300,400 @@ textarea.open { width: 100%; min-height: 180px; padding: 8px 10px; border: 1px s
   .predict-panel { padding: 12px; }
   .predict-head .btn.big { width: 100%; justify-content: center; }
 }
+
+/* ---- exam frame (same as PreGame AFR): bottom bar, overview, tools ---- */
+.exam.tv {
+  grid-template-rows:auto minmax(0,1fr);
+  background:#f5f5f5
+}
+.exam.tv .exam-header {
+  border-top:none;
+  border-bottom:1px solid #dcdfe3;
+  padding:14px 32px;
+  min-height:68px;
+  gap:14px
+}
+.exam.tv .exam-title {
+  font-size:19px;
+  font-weight:700;
+  color:#14243a
+}
+.tv-icon {
+  display:inline-grid;
+  place-items:center;
+  min-width:34px;
+  height:32px;
+  padding:0 5px;
+  border:1px solid transparent;
+  border-radius:4px;
+  background:transparent;
+  color:#222b36;
+  cursor:pointer
+}
+.tv-icon:hover {
+  background:#0000000f
+}
+.tv-icon.active {
+  background:#dfe9f2;
+  border-color:#9fb6cc
+}
+.tv-icon.flagged {
+  color:var(--flag)
+}
+.tv-icon .icon {
+  width:22px;
+  height:22px
+}
+.tv-icon.tiny {
+  min-width:22px;
+  height:22px;
+  padding:0
+}
+.tv-icon.tiny .icon {
+  width:16px;
+  height:16px
+}
+.tv-icon:focus-visible {
+  outline:2px solid var(--tv-blue);
+  outline-offset:1px
+}
+.text-size {
+  font-size:0;
+  display:inline-flex;
+  align-items:baseline;
+  gap:1px
+}
+.text-size .small-a {
+  font-size:17px
+}
+.text-size .big-a {
+  font-size:23px
+}
+.hl-icon text {
+  font-size:14px
+}
+.exam.tv .qpane {
+  display:grid;
+  grid-template-rows:minmax(0,1fr) auto;
+  min-height:0
+}
+.exam.tv .qscroll {
+  padding:14px 48px 28px
+}
+.exam.tv .qblock {
+  max-width:1200px
+}
+.qpoints {
+  text-align:right;
+  font-weight:700;
+  font-size:17px;
+  color:#14243a;
+  margin:0 0 8px
+}
+.qblock[data-highlighting] {
+  cursor:text
+}
+.qblock[data-highlighting] .stem-box {
+  box-shadow:0 0 0 2px #ffe94d
+}
+::highlight(pg-hl) {
+  background-color:#ffe94d;
+  color:inherit
+}
+.exam.fs-1 .qblock {
+  font-size:17px
+}
+.exam.fs-2 .qblock {
+  font-size:20px
+}
+.exam.hc {
+  --text: #000;
+  --muted: #222;
+  --border: #000;
+  --border-soft: #444;
+  background:#fff
+}
+.exam.hc .stem-box,.exam.hc .answer-box {
+  border-width:2px
+}
+.exam.hc .tv-bar {
+  background:#fff;
+  border-top:2px solid #000
+}
+.tv-bar {
+  background:#e6e6e6;
+  border-top:1px solid #d0d0d0;
+  padding:6px 16px 8px
+}
+.tv-progress {
+  display:flex;
+  gap:2px;
+  max-width:100%;
+  overflow-x:auto;
+  padding-bottom:4px
+}
+.seg {
+  flex:0 1 34px;
+  min-width:6px;
+  height:12px;
+  padding:0;
+  border:none;
+  background:transparent;
+  cursor:pointer;
+  position:relative
+}
+.seg:before {
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  top:3px;
+  height:7px;
+  background:#b9bec4
+}
+.seg.answered:before {
+  background:#6d7781
+}
+.seg.flagged:after {
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  top:0;
+  height:3px;
+  background:var(--flag)
+}
+.seg.current:before {
+  background:var(--tv-blue)
+}
+.seg:hover:before {
+  filter:brightness(.85)
+}
+.seg:focus-visible {
+  outline:2px solid var(--tv-blue);
+  outline-offset:1px
+}
+.tv-row {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap
+}
+.tv-left,.tv-tools,.tv-nav {
+  display:flex;
+  align-items:center;
+  gap:6px
+}
+.tv-tools {
+  gap:4px
+}
+.tv-btn {
+  border:1px solid #3b3b3b;
+  background:#3b3b3b;
+  color:#fff;
+  font-weight:700;
+  font-size:14px;
+  padding:5px 14px;
+  border-radius:3px;
+  cursor:pointer;
+  white-space:nowrap
+}
+.tv-btn:hover:not(:disabled) {
+  background:#222
+}
+.tv-btn:disabled {
+  background:#a5a5a5;
+  border-color:#a5a5a5;
+  color:#eee;
+  cursor:default
+}
+.tv-btn.light {
+  background:#fff;
+  color:#1d2733;
+  border-color:#a9a9a9
+}
+.tv-btn.light:hover {
+  background:#f2f2f2
+}
+.tv-btn:focus-visible {
+  outline:2px solid var(--tv-blue);
+  outline-offset:2px
+}
+.tv-count {
+  font-weight:700;
+  font-size:14px;
+  color:#222b36;
+  white-space:nowrap;
+  margin:0 6px
+}
+.exam.tv .timer {
+  border:none;
+  background:transparent;
+  padding:0 4px;
+  font-size:16px;
+  font-weight:700;
+  gap:6px
+}
+.exam.tv .timer .lbl {
+  font-size:15px;
+  font-weight:700;
+  color:#222b36
+}
+.exam.tv .timer.low {
+  color:var(--bad);
+  background:transparent
+}
+.hidden-time {
+  visibility:hidden
+}
+.notes-pad {
+  position:fixed;
+  z-index:40;
+  right:24px;
+  bottom:96px;
+  width:min(360px,calc(100vw - 32px));
+  background:#f7f8fa;
+  border:1px solid #9aa5b1;
+  border-radius:6px;
+  box-shadow:0 10px 30px #00000040
+}
+.notes-pad .calc-head {
+  cursor:default
+}
+.notes-pad textarea {
+  display:block;
+  width:calc(100% - 20px);
+  margin:10px;
+  min-height:220px;
+  resize:vertical;
+  padding:8px;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  font:inherit
+}
+.dialog .nav {
+  border:none;
+  padding:0;
+  overflow:visible;
+  background:transparent
+}
+.dialog .tiles {
+  grid-template-columns:repeat(auto-fill,36px)
+}
+@media (max-width: 820px) {
+  .exam.tv .exam-header {
+    padding:10px 14px;
+    min-height:0
+  }
+  .exam.tv .exam-title {
+    font-size:15px
+  }
+  .exam.tv .qscroll {
+    padding:10px 14px 20px
+  }
+  .tv-bar {
+    padding:4px 10px 8px
+  }
+  .tv-row {
+    gap:6px
+  }
+  .tv-count {
+    order:-1;
+    margin:0
+  }
+  .tv-nav {
+    width:100%
+  }
+  .tv-nav .tv-btn {
+    flex:1;
+    padding:7px 6px
+  }
+  .exam.tv .timer .lbl {
+    display:inline
+  }
+}
+@media (max-width: 520px) {
+  .tv-left .tv-btn.light {
+    padding:5px 8px;
+    font-size:13px
+  }
+  .exam.tv .timer .lbl {
+    display:none
+  }
+}
+
+.exam.tv .qpane {
+  grid-template-columns: minmax(0, 1fr);
+}
+.practice-panel {
+  display: flex;
+  gap: 12px 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  border: 1px solid var(--border);
+  background: #f7fafc;
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+.practice-pick {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.practice-pick select {
+  min-width: 0;
+  max-width: 100%;
+  padding: 7px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fff;
+}
+.practice-panel .banner {
+  flex-basis: 100%;
+  margin: 0;
+}
+.bonus-row {
+  display: flex;
+  gap: 6px 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  background: #fafbfc;
+}
+.bonus-row .num-input {
+  width: 80px;
+}
+.bonus-hint {
+  flex-basis: 100%;
+}
+@media (max-width: 520px) {
+  .practice-pick,
+  .practice-pick select {
+    width: 100%;
+  }
+}
+/* KaTeX fractions have invisible struts that reach over the neighbouring option: let taps through to the right one. */
+.opt .katex,
+.opt .katex * {
+  pointer-events: none;
+}
+@media (max-width: 820px) {
+  .tv-nav .tv-btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 7px 4px;
+  }
+}
+@media (max-width: 520px) {
+  .tv-nav {
+    flex-wrap: wrap;
+  }
+  .tv-nav .tv-btn {
+    font-size: 13px;
+  }
+}

@@ -16,7 +16,15 @@
     "method": "linear",
     "passGrade": 5.5,
     "multiSelectScoring": "partial",
-    "guessingCorrection": false
+    "guessingCorrection": false,
+    "passRule": {
+      "minGrade": 5.5,
+      "minSectionPoints": {
+        "Mathematics": 9,
+        "Statistics": 9
+      },
+      "description": "This paper does not state its norm. The minimum of 9 per part is taken from the earlier 40-question papers (it matches today's 6 out of 14); the overall pass mark (5.5 as a straight percentage) is an estimate."
+    }
   },
   "resources": [
     {

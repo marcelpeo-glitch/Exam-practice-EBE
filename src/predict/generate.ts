@@ -2,11 +2,11 @@
 // code by its template, nothing copied from the past exams.
 import type { Exam, Question } from '../types';
 import type { Blueprint } from './blueprint';
-import { PREDICTED_FORMAT } from './courses';
+import { PRACTICE_FORMAT, PREDICTED_FORMAT, PREDICTED_PASS_RULE } from './courses';
 import { planExam, type Slot } from './plan';
 import { makeRng, subSeed } from './rng';
 import { COPY_THRESHOLD, maxOverlap, overlap } from './similarity';
-import type { GenType, Generated, Template } from './types';
+import { GEN_TYPES, type Difficulty, type GenType, type Generated, type Template } from './types';
 
 const templateModules = import.meta.glob(['./templates/*.ts', '!./templates/*.test.ts', '!./templates/_*.ts'], { eager: true }) as Record<
   string,
@@ -124,7 +124,7 @@ export function generatePredictedExam(o: GenerateOptions): Exam {
     date: o.generatedAt,
     durationMinutes: PREDICTED_FORMAT.durationMinutes,
     durationSource: 'stated',
-    grading: { method: 'linear', passGrade: 5.5, multiSelectScoring: 'partial', guessingCorrection: false },
+    grading: { method: 'linear', passGrade: 5.5, passRule: PREDICTED_PASS_RULE, multiSelectScoring: 'partial', guessingCorrection: false },
     resources: o.resources,
     questions,
     prediction: {
@@ -136,5 +136,52 @@ export function generatePredictedExam(o: GenerateOptions): Exam {
       ratio: plan.ratio,
       topics: plan.topics.filter((a) => a.count > 0 || a.mandatory).map((a) => ({ ...a, expected: Math.round(a.expected * 100) / 100 })),
     },
+  };
+}
+
+/**
+ * Practice on one topic: new questions from that topic's templates, easier ones first. Topics with few templates
+ * may give fewer questions than asked for rather than near-identical ones.
+ */
+export function generateTopicPractice(o: GenerateOptions & { topic: string }): Exam {
+  const bp = o.blueprint;
+  const templates = (o.templates ?? ALL_TEMPLATES).filter((t) => t.topic === o.topic);
+  const info = bp.topics.find((t) => t.topic === o.topic);
+  if (!templates.length || !info) throw new Error(`No question templates for "${o.topic}"`);
+  const rng = makeRng(o.seed);
+  const other = GEN_TYPES.filter((ty) => ty !== 'single-choice' && templates.some((t) => t.types.includes(ty)));
+  const used = new Map<string, number>();
+  const stems: string[] = [];
+  const questions: Question[] = [];
+  for (let i = 0; i < PRACTICE_FORMAT.questions; i++) {
+    const difficulty = (i < 3 ? 1 : i < 7 ? 2 : 3) as Difficulty;
+    // About one question in three uses another format than multiple choice (as in the 2025 exam).
+    const type: GenType = i % 3 === 2 && other.length ? rng.pick(other) : 'single-choice';
+    try {
+      const { g, t } = generateSlot({ section: info.section, topic: o.topic, type, difficulty }, i, { seed: o.seed, pastStems: o.pastStems }, templates, bp.sections[info.section].optionCount, used, stems);
+      stems.push(g.stem);
+      const n = questions.length + 1;
+      questions.push({ ...g, id: `p${n}`, number: n, section: info.section, topic: o.topic, points: 1, answerSource: 'generated', explanationSource: 'generated', templateId: t.id });
+    } catch {
+      // no further distinct question for this slot
+    }
+  }
+  if (!questions.length) throw new Error(`No question could be generated for "${o.topic}"`);
+  const generatedAt = o.generatedAt ?? new Date().toISOString();
+  return {
+    schemaVersion: 1,
+    id: `practice-${o.seed.toString(36)}`,
+    courseCode: bp.course.code,
+    courseName: bp.course.name,
+    academicYear: 'Practice',
+    examType: 'regular',
+    title: `Practice: ${o.topic}`,
+    date: generatedAt,
+    durationMinutes: Math.max(5, Math.round((PRACTICE_FORMAT.durationMinutes * questions.length) / PRACTICE_FORMAT.questions)),
+    durationSource: 'stated',
+    grading: { method: 'linear', passGrade: 5.5, multiSelectScoring: 'partial', guessingCorrection: false },
+    resources: o.resources,
+    questions,
+    practice: { topic: o.topic, section: info.section, generatedAt },
   };
 }

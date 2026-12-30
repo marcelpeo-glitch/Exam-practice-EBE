@@ -7,7 +7,7 @@
   "examType": "regular",
   "examTypeAssumed": true,
   "title": "Exam 2025 (solutions file)",
-  "durationMinutes": 180,
+  "durationMinutes": 120,
   "durationSource": "assumed",
   "source": {
     "file": "preview_2196210_QM1_exam__solutions_2025.pdf.pdf",
@@ -17,7 +17,15 @@
     "method": "linear",
     "passGrade": 5.5,
     "multiSelectScoring": "partial",
-    "guessingCorrection": false
+    "guessingCorrection": false,
+    "passRule": {
+      "minGrade": 5.5,
+      "minSectionPoints": {
+        "Mathematics": 6,
+        "Statistics": 6
+      },
+      "description": "QM1 course manual: at least 6 points in both mathematics and statistics. The overall pass mark used here (5.5 as a straight percentage) is an estimate; check the official conversion on Canvas."
+    }
   },
   "resources": [
     {
@@ -45,7 +53,7 @@
     "Answers and explanations come from the official TestVision feedback shown in the screenshots, unless marked AI-solved.",
     "The file does not say which sitting this is (first sit or resit) or the academic year; it is labelled 2025 and assumed to be a regular sitting.",
     "Some parts of the scanned source were hidden behind feedback pop-ups and were reconstructed: part of the instruction text of Q16, Q23, Q24 and Q27, the drop-down choices of Q22, the pool of draggable options of Q25, the bottom of the option lists of Q20 and Q28, and the top-right corner of the Q18 histogram. Details are in the question notes after you hand in, and in EXTRACTION_REPORT.md in the GitHub repository.",
-    "The duration is not stated in the source; 180 minutes is assumed."
+    "The duration is not stated in the source; 120 minutes is assumed (the pace of the older papers: 40 questions in 180 minutes)."
   ],
   "questions": [
     {

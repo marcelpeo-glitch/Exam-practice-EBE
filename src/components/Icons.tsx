@@ -40,3 +40,31 @@ export const GlobeIcon = () => (
     <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
   </svg>
 );
+export const ContrastIcon = () => (
+  <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" {...s}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
+  </svg>
+);
+export const NotesIcon = () => (
+  <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" {...s}>
+    <path d="M12 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7" />
+    <path d="M17.5 2.5a2.1 2.1 0 0 1 3 3L12 14l-4 1 1-4z" />
+  </svg>
+);
+export const HighlighterIcon = () => (
+  <svg className="icon hl-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="2" y="3" width="20" height="18" rx="2" fill="#ffe94d" />
+    <text x="9" y="17" fontSize="14" fontWeight="600" textAnchor="middle" fill="currentColor" fontFamily="inherit">
+      a
+    </text>
+    <path d="M16 6v12" stroke="currentColor" strokeWidth="2" />
+  </svg>
+);
+/** The small box in front of the clock that hides or shows the time. */
+export const BoxIcon = ({ on }: { on: boolean }) => (
+  <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" {...s}>
+    <rect x="4" y="4" width="16" height="16" rx="1" />
+    {on && <path d="M8 12l3 3 5-6" />}
+  </svg>
+);

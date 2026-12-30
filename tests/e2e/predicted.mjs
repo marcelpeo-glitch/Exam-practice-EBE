@@ -51,8 +51,11 @@ const timer = await page.getByTestId('timer-value').innerText();
 check(/^(2:00:00|1:59:[45]\d)$/.test(timer), `timer starts at 2:00:00 (${timer})`);
 check(await page.getByTestId('predicted-pill').isVisible(), 'header labels it "Predicted exam"');
 check(await page.getByTestId('predicted-note').isVisible(), 'exam shows the prediction note');
-check((await page.locator('.tile').count()) === 28, 'navigator has 28 tiles');
+check((await page.locator('.seg').count()) === 28, 'progress bar has 28 blocks');
+await page.getByTestId('overview').click();
+check((await page.locator('.tile').count()) === 28, 'overview has 28 tiles');
 const groups = await page.locator('.tile-group-label').allInnerTexts();
+await page.keyboard.press('Escape');
 check(groups.join('|') === 'Mathematics|Statistics', `navigator grouped: ${groups.join(' | ')}`);
 check((await page.locator('.katex').count()) > 0, 'question maths is rendered with KaTeX');
 

@@ -41,7 +41,7 @@ The formula sheet, Z tables and T table from the 2018-19 paper exam (pages 11-15
 ### 2021-2022 first sit
 - Answers are **official** (the correct option is boxed in the TestVision export). The export has no feedback, so **all 28 explanations were written by AI**.
 - Q26's answer options (z-statistic formulas) were images and were retyped in LaTeX.
-- The duration is not stated, so 180 min is assumed.
+- The duration is not stated, so 120 min is assumed.
 
 ### 2023 first sit
 - Answers and explanations are **official** (TestVision export with "Feedback at question level").
@@ -57,7 +57,7 @@ The formula sheet, Z tables and T table from the 2018-19 paper exam (pages 11-15
   - Q28 (explanatory variables): the marked option (screen time, sex, age, mother's education, …) is the only one that fits.
 - TestVision shuffles options per student, so option order follows this student's screen.
 - The Wonkyworld survey (Q19) was retyped as a table. Q21's histogram/box-plot figure and Q26's infant-mortality histogram were cropped.
-- The duration is not stated, so 180 min is assumed.
+- The duration is not stated, so 120 min is assumed.
 
 ### 2025 (scanned review with official feedback pop-ups)
 - The file is titled "QM1 exam solutions 2025" and does not say which sitting (first sit or resit) or academic year. It is labelled **2025, regular (assumed)**.
@@ -79,10 +79,10 @@ The formula sheet, Z tables and T table from the 2018-19 paper exam (pages 11-15
   - **multi-field numeric** (Q16: t*, lower and upper bound, 1/3 point each);
   - **multi-select** (Q20, Q28, partial credit);
   - **matching** (Q15, Q22, Q25, shown as drop-downs instead of drag-and-drop).
-- The duration is not stated, so 180 min is assumed.
+- The duration is not stated, so 120 min is assumed.
 
 ## Things that could not be determined from the files
-- **Durations** of the TestVision exams (2021-22, 2023, 2024-25, 2025). They are set to 180 min with `"durationSource": "assumed"` (marked with * on the start screen). Change `durationMinutes` in the JSON if you know the real value.
+- **Durations** of the TestVision exams (2021-22, 2023, 2024-25, 2025). The 40-question paper is set to 180 min and the 28-question papers to 120 min (the pace of the older papers, which state 40 questions in 180 min), with `"durationSource": "assumed"` (marked with * on the start screen). Change `durationMinutes` in the JSON if you know the real value.
 - **Grading rules** of the TestVision exams. None is stated, so the default applies: grade = 10 × points / max, one decimal, pass ≥ 5.5. None of the files mentions a guessing correction.
 - **Open questions:** none of the six exams contains one. The open-question flow (model answer plus self-marking) is demonstrated by `data/examples/schema-demo.json`, which appears when the app is opened with `?demo=1`.
 - Nothing was completely unreadable. The partly hidden items above are the only gaps.

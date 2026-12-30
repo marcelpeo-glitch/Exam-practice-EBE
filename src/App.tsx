@@ -13,6 +13,17 @@ import { blueprintFor } from './predict/courses';
 import { randomSeed } from './predict/rng';
 import type { Attempt, Session } from './types';
 
+/**
+ * Saved attempts with their score worked out again: an exam's pass rule can change between versions (version 2 added
+ * the minimum per subject), and the history must agree with the results page.
+ */
+function currentAttempts(): Attempt[] {
+  return loadAttempts().map((a) => {
+    const exam = getExam(a.examId);
+    return exam ? { ...a, score: snapshot(scoreExam(exam, a.questionIds, a.answers, a.selfScores, a.mode)) } : a;
+  });
+}
+
 // Hash routes: #/  ·  #/start/<examId>  ·  #/start/<examId>/retry/<attemptId>  ·  #/exam  ·  #/results/<attemptId>
 // navigate() updates the route state synchronously, so it lands in the same render as other state changes.
 type Navigate = (h: string, replace?: boolean) => void;
@@ -66,7 +77,7 @@ export default function App() {
   const { t } = useI18n();
   const [hash, go] = useHash();
   const [session, setSession] = useState<Session | null>(() => loadSession());
-  const [attempts, setAttempts] = useState<Attempt[]>(() => loadAttempts());
+  const [attempts, setAttempts] = useState<Attempt[]>(currentAttempts);
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
 
   useEffect(() => {
@@ -74,7 +85,7 @@ export default function App() {
     // The exam screen autosaves to localStorage, and another tab may have changed things; re-read both on
     // every route change so the resume banner, the history and a remounted exam screen are never stale.
     setSession(loadSession());
-    setAttempts(loadAttempts());
+    setAttempts(currentAttempts());
   }, [hash]);
 
   // Idle tabs (overview, confirm page, results) follow what other tabs do: a stale "Resume" button must never
@@ -85,7 +96,7 @@ export default function App() {
       if (e.key !== null && e.key !== KEY_SESSION && e.key !== KEY_ATTEMPTS && e.key !== KEY_PREDICTED) return;
       if (window.location.hash.startsWith('#/exam')) return;
       setSession(loadSession());
-      setAttempts(loadAttempts());
+      setAttempts(currentAttempts());
     };
     window.addEventListener('storage', on);
     return () => window.removeEventListener('storage', on);
@@ -143,7 +154,7 @@ export default function App() {
     upsertAttempt(attempt);
     saveSession(null);
     setSession(null);
-    setAttempts(loadAttempts());
+    setAttempts(currentAttempts());
     go(`#/results/${attempt.id}`, true);
   }, [go]);
 
@@ -151,28 +162,32 @@ export default function App() {
   // generator is loaded on first use), save it, and open its start page.
   const [generating, setGenerating] = useState(false);
   const [generateError, setGenerateError] = useState(false);
+  const [practiceError, setPracticeError] = useState(false);
   const generate = useCallback(
-    async (courseCode: string) => {
+    async (courseCode: string, topic?: string) => {
       setGenerating(true);
       setGenerateError(false);
+      setPracticeError(false);
       try {
         const blueprint = blueprintFor(courseCode);
         if (!blueprint) throw new Error(`No blueprint for ${courseCode}`);
-        const { generatePredictedExam } = await import('./predict/generate');
+        const { generatePredictedExam, generateTopicPractice } = await import('./predict/generate');
         const past = loadExams().exams.filter((e) => e.courseCode === courseCode && !e.isDemo);
         const newest = past.find((e) => e.id === blueprint.exams[0]?.id) ?? past[past.length - 1];
-        const exam = generatePredictedExam({
+        const options = {
           blueprint,
           seed: randomSeed(),
           pastStems: past.flatMap((e) => e.questions.map((q) => q.stem)),
           resources: newest?.resources,
           generatedAt: new Date().toISOString(),
-        });
+        };
+        const exam = topic ? generateTopicPractice({ ...options, topic }) : generatePredictedExam(options);
         addPredictedExam(exam);
         go(`#/start/${exam.id}`);
       } catch (e) {
         console.error(e);
-        setGenerateError(true);
+        if (topic) setPracticeError(true);
+        else setGenerateError(true);
       } finally {
         setGenerating(false);
       }
@@ -243,13 +258,14 @@ export default function App() {
         attempt={attempt}
         onGenerate={() => generate(exam.courseCode)}
         generating={generating}
+        onPractice={blueprintFor(exam.courseCode) && ((topic) => generate(exam.courseCode, topic))}
         onSelfScore={(qid, score) => {
           const selfScores = { ...attempt.selfScores };
           if (score === undefined) delete selfScores[qid];
           else selfScores[qid] = score;
           const updated: Attempt = { ...attempt, selfScores, score: snapshot(scoreExam(exam, attempt.questionIds, attempt.answers, selfScores, attempt.mode)) };
           upsertAttempt(updated);
-          setAttempts(loadAttempts());
+          setAttempts(currentAttempts());
         }}
       />
     );
@@ -278,9 +294,11 @@ export default function App() {
         setSession(null);
         setAttempts([]);
       }}
-      onGenerate={generate}
+      onGenerate={(code) => generate(code)}
       generating={generating}
       generateError={generateError}
+      onPractice={generate}
+      practiceError={practiceError}
     />
   );
 }

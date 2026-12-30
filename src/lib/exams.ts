@@ -59,7 +59,8 @@ export function loadExams(): LoadedExams {
   return cached;
 }
 
-export const isPredictedId = (id: string) => id.startsWith('predicted-');
+/** Predicted exams and topic practice: generated in the browser and stored there. */
+export const isPredictedId = (id: string) => id.startsWith('predicted-') || id.startsWith('practice-');
 
 export function getExam(id: string): Exam | undefined {
   if (isPredictedId(id)) return loadPredictedExams().find((e) => e.id === id);
@@ -80,11 +81,12 @@ export const courseShortName = (courseName: string) => (courseName === 'Quantita
 /** English label stored with attempts. The screens show predicted exams with a translated label instead. */
 export function examLabel(e: Exam): string {
   if (e.prediction) return `${courseShortName(e.courseName)} – Predicted exam`;
+  if (e.practice) return `${courseShortName(e.courseName)} – ${e.title}`;
   return `${courseShortName(e.courseName)} ${e.academicYear} – ${e.title}`;
 }
 
 export function keyKind(e: Exam): 'Official' | 'AI-solved' | 'Mixed' | 'Generated' {
-  if (e.prediction) return 'Generated';
+  if (e.prediction || e.practice) return 'Generated';
   const ai = e.questions.filter((q) => q.answerSource === 'ai').length;
   if (ai === 0) return 'Official';
   if (ai === e.questions.length) return 'AI-solved';

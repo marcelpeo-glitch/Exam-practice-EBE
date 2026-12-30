@@ -1,7 +1,7 @@
 {
   "name": "pregame",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "PreGame: practise past SBE exams in a TestVision-like environment (QM1 included).",
   "type": "module",
   "scripts": {

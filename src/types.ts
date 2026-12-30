@@ -86,6 +86,8 @@ export interface Question {
 export interface PassRule {
   minPoints?: number;
   minPercentage?: number;
+  /** Minimum grade (10 × points / max points), compared before rounding. */
+  minGrade?: number;
   minSectionPoints?: Record<string, number>;
   description?: string;
 }
@@ -126,6 +128,8 @@ export interface Exam {
   isDemo?: boolean;
   /** A generated "predicted exam" (stored in the browser, not in /data/exams). */
   prediction?: PredictionInfo;
+  /** A generated practice set on one topic (stored in the browser next to the predicted exams). */
+  practice?: { topic: string; section: string; generatedAt: string };
 }
 
 /** How a predicted exam was put together (shown on its start and results pages). */

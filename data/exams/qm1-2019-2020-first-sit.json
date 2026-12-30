@@ -898,7 +898,8 @@
       "correctAnswer": "B",
       "explanation": "$IQR=Q3-Q1=34.5-7.5=27$.",
       "answerSource": "ai",
-      "explanationSource": "ai"
+      "explanationSource": "ai",
+      "sourceNote": "The mean of 4.67 in this table cannot be right (the median is 15.5 and Q1 is 7.5); it is probably a typo in the original paper. It does not affect the answer, which only needs Q1 and Q3."
     },
     {
       "id": "q25",

@@ -64,15 +64,21 @@ const readTimer = async () => {
 const t0 = await readTimer();
 await page.waitForTimeout(3200);
 const t1 = await readTimer();
-check(t0 <= 180 * 60 && t0 >= 180 * 60 - 3, `timer starts at ~3:00:00 (${t0}s)`);
+check(t0 <= 120 * 60 && t0 >= 120 * 60 - 3, `timer starts at ~2:00:00 (${t0}s)`);
 check(t0 - t1 >= 2 && t0 - t1 <= 4, `timer counts down (${t0} -> ${t1})`);
 
 // ---- math renders on Q1
 check((await page.locator('.qpane .katex').count()) > 0 && (await page.locator('.qpane .katex-error').count()) === 0, 'math renders with KaTeX on question 1');
 
+const counts = async () => {
+  await page.getByTestId('overview').click();
+  const text = await page.locator('.nav .counts').innerText();
+  await page.keyboard.press('Escape');
+  return text;
+};
 async function goto(n) {
   await page.getByTestId(`tile-${n}`).click();
-  await page.waitForFunction((x) => document.querySelector('[data-testid="question-heading"]')?.textContent === `Question ${x}`, n);
+  await page.waitForFunction((x) => document.querySelector('[data-testid="question-heading"]')?.textContent?.startsWith(`Question ${x} /`), n);
 }
 async function answer(n) {
   const [kind, v] = plan[n];
@@ -94,9 +100,9 @@ await goto(23);
 await page.getByTestId('numeric-value').fill('0,253');
 check(await page.getByText('TestVision expects a dot').isVisible(), 'comma in a numeric answer shows the dot hint');
 await page.getByTestId('next').click();
-check((await page.getByTestId('question-heading').innerText()) === 'Question 24', 'Next button moves to the next question');
+check((await page.getByTestId('question-heading').innerText()).startsWith("Question 24 /"), 'Next button moves to the next question');
 await page.getByTestId('prev').click();
-check((await page.getByTestId('question-heading').innerText()) === 'Question 23', 'Previous button moves back');
+check((await page.getByTestId('question-heading').innerText()).startsWith("Question 23 /"), 'Previous button moves back');
 
 // tile states
 check((await page.getByTestId('tile-1').getAttribute('data-state')) === 'answered', 'tile 1 shows answered');
@@ -139,15 +145,15 @@ check(figOk, 'question 20 figure (box plots) loads');
 
 // ---- refresh keeps everything
 await goto(16);
-const answeredBefore = await page.locator('.nav .counts').innerText();
+const answeredBefore = await counts();
 const tBefore = await readTimer();
 await page.reload();
 await page.getByTestId('timer').waitFor();
 const tAfter = await readTimer();
 check(tBefore - tAfter >= 0 && tBefore - tAfter <= 3, `timer resumes after refresh (${tBefore} -> ${tAfter})`);
-check((await page.getByTestId('question-heading').innerText()) === 'Question 16', 'current question kept after refresh');
+check((await page.getByTestId('question-heading').innerText()).startsWith("Question 16 /"), 'current question kept after refresh');
 check((await page.getByTestId('numeric-t').inputValue()) === '1.973' && (await page.getByTestId('numeric-upper').inputValue()) === '5.57', 'numeric answers kept after refresh');
-check((await page.locator('.nav .counts').innerText()) === answeredBefore, `answered/flagged counts kept after refresh (${answeredBefore.replace('\n', ', ')})`);
+check((await counts()) === answeredBefore, `answered/flagged counts kept after refresh (${answeredBefore.replace('\n', ', ')})`);
 check((await page.getByTestId('tile-3').getAttribute('data-state')) === 'unanswered, flagged', 'flags kept after refresh');
 await goto(15);
 check((await page.getByTestId('match-variable').inputValue()) === 'tea', 'drop-down answers kept after refresh');
@@ -217,7 +223,7 @@ const notRight = Object.keys(plan).filter((n) => plan[n][2] < 1).length + blanks
 await page.getByTestId('retry-wrong').click();
 await page.getByTestId('confirm-screen').waitFor();
 const dur = await page.getByTestId('confirm-duration').innerText();
-check(dur.startsWith(`${Math.round((180 * notRight) / 28)} minutes`), `retry duration scaled: ${dur}`);
+check(dur.startsWith(`${Math.round((120 * notRight) / 28)} minutes`), `retry duration scaled: ${dur}`);
 await page.getByTestId('confirm-check').check();
 await page.getByTestId('start-exam').click();
 const tiles = await page.locator('[data-testid^="tile-"]').count();

@@ -42,7 +42,7 @@ for (const exam of exams) {
   for (let i = 0; i < exam.questions.length; i++) {
     const q = exam.questions[i];
     await page.getByTestId(`tile-${i + 1}`).click();
-    await page.waitForFunction((n) => document.querySelector('[data-testid="question-heading"]')?.textContent === `Question ${n}`, i + 1);
+    await page.waitForFunction((n) => document.querySelector('[data-testid="question-heading"]')?.textContent?.startsWith(`Question ${n} /`), i + 1);
     const body = await page.locator('.qpane').innerText();
     const leaks = await page.locator('.qpane .explain, .qpane [data-testid="correct-answer"], .qpane [data-testid="ai-badge"], .qpane .ropt').count();
     if (leaks || /AI-solved|Model answer/.test(body)) fail(`${exam.id} q${q.number}: answer info visible during exam`);
