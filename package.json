@@ -4,6 +4,9 @@
   "version": "2.0.0",
   "description": "PreGame: practise past SBE exams in a TestVision-like environment (QM1 included).",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "npm install --no-audit --no-fund --loglevel=error && vite --open",
     "dev": "vite",
